@@ -100,7 +100,7 @@ export function suggestFunding(
   }
   for (const c of cuts) {
     narrative.push(
-      `${c.icon} ${c.name}: you spend ${fmtWhole(c.avgMonthlyCents)}/month — trim ${c.cutPct}% to free ${fmtWhole(c.cutMonthlyCents)}/month.`,
+      `${c.name}: you spend ${fmtWhole(c.avgMonthlyCents)}/month — trim ${c.cutPct}% to free ${fmtWhole(c.cutMonthlyCents)}/month.`,
     );
   }
 

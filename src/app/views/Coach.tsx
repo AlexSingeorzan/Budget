@@ -1,5 +1,6 @@
 import type { Derived } from '../state/derived';
 import { Card, Section, Tag } from '../components/ui';
+import { Icon } from '../components/icons';
 import { fmtWhole } from '@core/model/money';
 import { fmtDateShort } from '@core/model/dates';
 import { monthlyEquivalent } from '@core/recurring/detect';
@@ -23,7 +24,7 @@ export function Insights({ d }: { d: Derived }) {
             <div className="list">
               {d.predictions.slice(lead && 'severity' in lead && d.predictions[0] === lead ? 1 : 0).map((p) => (
                 <div className="list-row" key={p.id}>
-                  <div className="glyph">{p.icon}</div>
+                  <div className="glyph"><Icon name={p.icon} /></div>
                   <div className="grow">
                     <div className="primary">{p.title}</div>
                     <div className="secondary">{p.body}</div>
@@ -42,7 +43,7 @@ export function Insights({ d }: { d: Derived }) {
             <div className="list">
               {d.insights.map((i) => (
                 <div className="list-row" key={i.id}>
-                  <div className="glyph">{i.icon}</div>
+                  <div className="glyph"><Icon name={i.icon} /></div>
                   <div className="grow">
                     <div className="primary">{i.title}</div>
                     <div className="secondary">{i.body}</div>
@@ -60,7 +61,7 @@ export function Insights({ d }: { d: Derived }) {
           <div className="list">
             {d.leaks.map((l) => (
               <div className="list-row" key={l.id}>
-                <div className="glyph">{l.icon}</div>
+                <div className="glyph"><Icon name={l.icon} /></div>
                 <div className="grow">
                   <div className="primary">{l.title}</div>
                   <div className="secondary">{l.body}</div>

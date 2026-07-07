@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Derived } from '../state/derived';
 import { Card, Section } from '../components/ui';
+import { Icon } from '../components/icons';
 import { CategoryBars } from '../components/charts';
 import { buildMonthlyReview } from '@core/review/monthly';
 import { fmt, fmtWhole } from '@core/model/money';
@@ -94,12 +95,12 @@ export function Review({ d }: { d: Derived }) {
         <div className="object-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <Card>
             {review.goalsReached.length > 0 && (
-              <p style={{ fontWeight: 520, marginBottom: 14 }}>Reached: {review.goalsReached.join(', ')} 🎉</p>
+              <p style={{ fontWeight: 520, marginBottom: 14 }}>Reached: {review.goalsReached.join(', ')}</p>
             )}
             <div className="list">
               {review.goalProgress.map((g) => (
                 <div className="list-row" key={g.name}>
-                  <div className="glyph">{g.icon}</div>
+                  <div className="glyph"><Icon name={g.icon} /></div>
                   <div className="grow">
                     <div className="primary">{g.name}</div>
                     <div className="secondary">{g.pctComplete}% complete</div>

@@ -1,5 +1,6 @@
 import type { Derived } from '../state/derived';
 import { Card, Section, Tag } from '../components/ui';
+import { Icon } from '../components/icons';
 import { LineChart } from '../components/charts';
 import { fmt, fmtSigned, fmtWhole } from '@core/model/money';
 import { fmtDate, fmtDateShort } from '@core/model/dates';
@@ -44,7 +45,7 @@ export function Timeline({ d }: { d: Derived }) {
             <div className="list">
               {tl.upcomingLarge.map((e, i) => (
                 <div className="list-row" key={i}>
-                  <div className="glyph">{e.icon}</div>
+                  <div className="glyph"><Icon name={e.icon} /></div>
                   <div className="grow">
                     <div className="primary">{e.label}</div>
                     <div className="secondary">{fmtDate(e.date)}</div>
@@ -68,7 +69,7 @@ export function Timeline({ d }: { d: Derived }) {
               <div className="list">
                 {events.map((e, i) => (
                   <div className="list-row" key={i}>
-                    <div className="glyph">{e.icon}</div>
+                    <div className="glyph"><Icon name={e.icon} /></div>
                     <div className="grow">
                       <div className="primary">{e.label}</div>
                     </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { actions, uid, useStore } from '../state/store';
 import type { Derived } from '../state/derived';
 import { Card, Hairline, Modal, Section } from '../components/ui';
+import { Icon } from '../components/icons';
 import { computeGoalPlan, type GoalPlan } from '@core/goals/engine';
 import { suggestFunding } from '@core/goals/funding';
 import { fmt, fmtWhole, parseAmountCents } from '@core/model/money';
@@ -36,7 +37,7 @@ export function Goals({ d }: { d: Derived }) {
               : `On track for ${onTrack} of ${d.goalPlans.length} goals.`}
         </h1>
         <button className="btn primary" style={{ marginTop: 22 }} onClick={() => setCreating(true)}>
-          ＋&ensp;Create goal
+          Create goal
         </button>
       </Section>
 
@@ -75,7 +76,7 @@ function GoalObject(props: {
   return (
     <Card lift onClick={props.onToggle}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-        <div className="glyph" style={{ width: 52, height: 52, fontSize: 24, borderRadius: 18 }}>{g.icon}</div>
+        <div className="glyph" style={{ width: 52, height: 52, borderRadius: 18 }}><Icon name={g.icon} size={23} strokeWidth={1.4} /></div>
         <div style={{ flex: 1, minWidth: 180 }}>
           <div className="title-lg" style={{ fontWeight: 500 }}>{g.name}</div>
           <div className="faint small" style={{ marginTop: 2 }}>
@@ -105,7 +106,7 @@ function GoalObject(props: {
           </div>
           {g.notes && <p className="faint small" style={{ marginTop: 10 }}>{g.notes}</p>}
           <div style={{ display: 'flex', gap: 10, marginTop: 22, flexWrap: 'wrap' }}>
-            <button className="btn primary small" onClick={props.onContribute}>＋ Contribution</button>
+            <button className="btn primary small" onClick={props.onContribute}>Add contribution</button>
             <button className="btn small" onClick={props.onEdit}>Edit</button>
             <button className="btn ghost small" onClick={() => actions.archiveGoal(g.id, true)}>Archive</button>
           </div>
@@ -154,11 +155,11 @@ function ContributeModal({ plan, onClose }: { plan: GoalPlan; onClose: () => voi
   );
 }
 
-const ICONS = ['🎯', '⌚', '👜', '🗾', '🌴', '💍', '🏠', '💻', '🚗', '🍳', '🏖️', '🛟', '🎉', '🌱', '📈'];
+const ICONS = ['target', 'watch', 'bag', 'plane', 'sun', 'diamond', 'home', 'laptop', 'car', 'dining', 'lifebuoy', 'sparkle', 'gift', 'sprout', 'chart'];
 
 function GoalWizard({ d, existing, onClose }: { d: Derived; existing: Goal | null; onClose: () => void }) {
   const [name, setName] = useState(existing?.name ?? '');
-  const [icon, setIcon] = useState(existing?.icon ?? '🎯');
+  const [icon, setIcon] = useState(existing?.icon ?? 'target');
   const [kind, setKind] = useState<Goal['kind']>(existing?.kind ?? 'fixed');
   const [target, setTarget] = useState(existing ? String(existing.targetCents / 100) : '');
   const [emergencyMonths, setEmergencyMonths] = useState(existing?.emergencyMonths ?? 6);
@@ -229,7 +230,7 @@ function GoalWizard({ d, existing, onClose }: { d: Derived; existing: Goal | nul
                   background: i === icon ? 'rgba(42,70,208,0.1)' : undefined,
                 }}
               >
-                {i}
+                <Icon name={i} size={19} />
               </button>
             ))}
           </div>

@@ -8,7 +8,7 @@ const TODAY = '2026-07-06';
 const goal = (over: Partial<Goal>): Goal => ({
   id: 'g',
   name: 'Test',
-  icon: '🎯',
+  icon: 'target',
   kind: 'fixed',
   targetCents: 0,
   emergencyMonths: 6,

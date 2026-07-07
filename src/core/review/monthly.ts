@@ -91,11 +91,11 @@ export function buildMonthlyReview(
   const mistakes: string[] = [];
   for (const line of categoryLines) {
     if (line.changePct === null || line.prevCents < 2_000) continue;
-    if (line.changePct <= -15) wins.push(`${line.icon} ${line.name} down ${-line.changePct}% (${fmtWhole(line.prevCents)} → ${fmtWhole(line.spentCents)}).`);
-    if (line.changePct >= 25) mistakes.push(`${line.icon} ${line.name} up ${line.changePct}% (${fmtWhole(line.prevCents)} → ${fmtWhole(line.spentCents)}).`);
+    if (line.changePct <= -15) wins.push(`${line.name} down ${-line.changePct}% (${fmtWhole(line.prevCents)} → ${fmtWhole(line.spentCents)}).`);
+    if (line.changePct >= 25) mistakes.push(`${line.name} up ${line.changePct}% (${fmtWhole(line.prevCents)} → ${fmtWhole(line.spentCents)}).`);
   }
-  if (kept > 0) wins.unshift(`💶 Kept ${fmt(kept)} of your income — a ${savingsRate}% savings rate.`);
-  if (kept < 0) mistakes.unshift(`💶 Spent ${fmt(-kept)} more than you earned this month.`);
+  if (kept > 0) wins.unshift(`Kept ${fmt(kept)} of your income — a ${savingsRate}% savings rate.`);
+  if (kept < 0) mistakes.unshift(`Spent ${fmt(-kept)} more than you earned this month.`);
 
   const goalProgress = goals
     .filter((g) => !g.archived)
@@ -111,7 +111,7 @@ export function buildMonthlyReview(
   const goalsReached = goals
     .filter((g) => !g.archived && goalBalanceCents(g) >= g.targetCents && g.targetCents > 0)
     .filter((g) => g.contributions.some((c) => monthKey(c.date) === month))
-    .map((g) => `${g.icon} ${g.name}`);
+    .map((g) => g.name);
 
   const { monthlyTotalCents } = subscriptionAudit(recurring);
 

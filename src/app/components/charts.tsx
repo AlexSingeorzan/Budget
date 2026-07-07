@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { fmtWhole } from '@core/model/money';
 import { fmtDateShort, monthKeyToLabel } from '@core/model/dates';
+import { Icon } from './icons';
 
 /* Charts recede into the material: one thin warm stroke, soft gradients,
    whispered labels, no axis furniture. Everything else is monochrome. */
@@ -202,7 +203,9 @@ export function CategoryBars(props: {
       {rows.map((r) => (
         <div key={r.label}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 14.5, marginBottom: 8 }}>
-            <span style={{ fontWeight: 500 }}>{r.icon}&ensp;{r.label}</span>
+            <span style={{ fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 9 }}>
+              <Icon name={r.icon} size={15} className="faint" />{r.label}
+            </span>
             <span className="muted" style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13.5 }}>
               {fmtWhole(r.valueCents)}
               {r.deltaPct != null && Math.abs(r.deltaPct) >= 5 && (

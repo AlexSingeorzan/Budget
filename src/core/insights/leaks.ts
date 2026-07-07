@@ -30,7 +30,7 @@ export function detectLeaks(transactions: Transaction[], categories: Category[],
     const total = sum(micro);
     leaks.push({
       id: 'micro',
-      icon: '🫳',
+      icon: 'coins',
       title: `${micro.length} tiny card taps under €5`,
       body: `They feel like nothing, but they added up to ${fmt(total)} in 90 days — about ${fmtWhole(annualise(total))}/year.`,
       yearlyCostCents: annualise(total),
@@ -40,8 +40,8 @@ export function detectLeaks(transactions: Transaction[], categories: Category[],
 
   // 2. Habit categories: coffee & takeaway frequency
   for (const [catId, label, icon, threshold] of [
-    ['coffee', 'coffee runs', '☕', 20],
-    ['takeaway', 'takeaway orders', '🛵', 10],
+    ['coffee', 'coffee runs', 'coffee', 20],
+    ['takeaway', 'takeaway orders', 'scooter', 10],
   ] as const) {
     const hits = txs.filter((t) => t.categoryId === catId);
     if (hits.length >= threshold) {
@@ -71,7 +71,7 @@ export function detectLeaks(transactions: Transaction[], categories: Category[],
       const total = sum(list);
       leaks.push({
         id: `repeat-${list[0].merchant}`,
-        icon: '📦',
+        icon: 'box',
         title: `${list.length} separate ${list[0].description.split(' ')[0]} orders`,
         body: `${fmt(total)} across 90 days. Batching into a monthly order usually cuts impulse add-ons.`,
         yearlyCostCents: annualise(total),
@@ -86,7 +86,7 @@ export function detectLeaks(transactions: Transaction[], categories: Category[],
     const total = sum(cash);
     leaks.push({
       id: 'cash',
-      icon: '🏧',
+      icon: 'banknote',
       title: `${fmt(total)} withdrawn as cash`,
       body: `Cash is invisible to your budget — ${cash.length} withdrawals in 90 days that can't be categorised.`,
       yearlyCostCents: annualise(total),
@@ -100,7 +100,7 @@ export function detectLeaks(transactions: Transaction[], categories: Category[],
     const total = sum(p2p);
     leaks.push({
       id: 'p2p',
-      icon: '🤝',
+      icon: 'users',
       title: `${fmt(total)} sent to friends & family`,
       body: `${p2p.length} personal transfers in 90 days. Worth checking these are being paid back or intentional.`,
       yearlyCostCents: annualise(total),
@@ -123,7 +123,7 @@ export function detectLeaks(transactions: Transaction[], categories: Category[],
     const total = sum(all);
     leaks.push({
       id: 'impulse',
-      icon: '🎯',
+      icon: 'target',
       title: `${clusterDays.length} impulse-spending days detected`,
       body: `Days with 4+ fun purchases totalled ${fmt(total)}. These cluster days drive overspending more than any single habit.`,
       yearlyCostCents: annualise(total),

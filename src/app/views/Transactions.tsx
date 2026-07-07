@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { actions } from '../state/store';
 import type { Derived } from '../state/derived';
 import { Card, Section, Tag } from '../components/ui';
+import { Icon } from '../components/icons';
 import { fmtSigned } from '@core/model/money';
 import { fmtDateShort, monthKey, monthKeyToLabel } from '@core/model/dates';
 import type { Transaction } from '@core/model/types';
@@ -46,7 +47,7 @@ export function Transactions({ d }: { d: Derived }) {
         )}
         <div style={{ display: 'flex', gap: 12, marginTop: 26, flexWrap: 'wrap' }}>
           <div className="search-pill">
-            <span className="faint">⌕</span>
+            <span className="faint" style={{ display: 'inline-flex' }}><Icon name="search" size={17} /></span>
             <input placeholder="Search merchants" value={query} onChange={(e) => setQuery(e.target.value)} />
             <select value={filterCat} onChange={(e) => setFilterCat(e.target.value)}>
               <option value="all">Everything</option>
@@ -55,7 +56,7 @@ export function Transactions({ d }: { d: Derived }) {
               {d.data.categories
                 .filter((c) => !c.archived && c.group !== 'system')
                 .map((c) => (
-                  <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+                  <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
             </select>
           </div>
@@ -94,7 +95,7 @@ function Row({ t, d }: { t: Transaction; d: Derived }) {
   const account = d.data.accounts.find((a) => a.id === t.accountId);
   return (
     <div className="list-row">
-      <div className="glyph">{t.isTransfer ? '⇄' : cat?.icon ?? '·'}</div>
+      <div className="glyph"><Icon name={t.isTransfer ? 'swap' : cat?.icon ?? 'circle'} /></div>
       <div className="grow">
         <div className="primary">{t.description}</div>
         <div className="secondary">
@@ -120,7 +121,7 @@ function Row({ t, d }: { t: Transaction; d: Derived }) {
           {d.data.categories
             .filter((c) => !c.archived)
             .map((c) => (
-              <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+              <option key={c.id} value={c.id}>{c.name}</option>
             ))}
         </select>
       )}
@@ -132,7 +133,7 @@ function Row({ t, d }: { t: Transaction; d: Derived }) {
         title={t.isTransfer ? 'Not a transfer' : 'Mark as internal transfer'}
         onClick={() => actions.toggleTransfer(t.id)}
       >
-        ⇄
+        <Icon name="swap" size={15} />
       </button>
     </div>
   );

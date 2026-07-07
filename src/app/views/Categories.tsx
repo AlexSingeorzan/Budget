@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { actions, uid } from '../state/store';
 import type { Derived } from '../state/derived';
 import { Card, Modal, Section, Tag } from '../components/ui';
+import { Icon } from '../components/icons';
 import { avgMonthlySpend } from '@core/analytics/aggregate';
 import { fmtWhole, parseAmountCents } from '@core/model/money';
 import type { Category, CategoryGroup } from '@core/model/types';
@@ -28,7 +29,7 @@ export function Categories({ d }: { d: Derived }) {
         </h1>
         <p className="muted" style={{ marginTop: 10 }}>Add, rename, archive — the intelligence adapts.</p>
         <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
-          <button className="btn primary" onClick={() => setCreating(true)}>＋&ensp;New category</button>
+          <button className="btn primary" onClick={() => setCreating(true)}>New category</button>
           <button className="btn ghost" onClick={() => setShowArchived((s) => !s)}>
             {showArchived ? 'Hide' : 'Show'} archived
           </button>
@@ -46,7 +47,7 @@ export function Categories({ d }: { d: Derived }) {
                   const avg = avgMonthlySpend(d.data.transactions, c.id, d.today, 3);
                   return (
                     <div className="list-row" key={c.id} style={{ opacity: c.archived ? 0.4 : 1 }}>
-                      <div className="glyph">{c.icon}</div>
+                      <div className="glyph"><Icon name={c.icon} /></div>
                       <div className="grow">
                         <div className="primary">
                           {c.name}
@@ -78,9 +79,15 @@ export function Categories({ d }: { d: Derived }) {
   );
 }
 
+const CATEGORY_ICONS = [
+  'box', 'cart', 'dining', 'coffee', 'cup', 'bag', 'heart', 'gift', 'film', 'pill',
+  'plane', 'sparkle', 'banknote', 'home', 'bolt', 'phone', 'repeat', 'dumbbell',
+  'shield', 'fuel', 'bus', 'scissors', 'card', 'bank', 'sprout', 'chart', 'briefcase', 'coins',
+];
+
 function CategoryModal({ existing, onClose }: { existing: Category | null; onClose: () => void }) {
   const [name, setName] = useState(existing?.name ?? '');
-  const [icon, setIcon] = useState(existing?.icon ?? '📦');
+  const [icon, setIcon] = useState(existing?.icon ?? 'box');
   const [group, setGroup] = useState<CategoryGroup>(existing?.group ?? 'spending');
   const [discretionary, setDiscretionary] = useState(existing?.discretionary ?? true);
   const [essential, setEssential] = useState(existing?.essential ?? false);
@@ -89,15 +96,30 @@ function CategoryModal({ existing, onClose }: { existing: Category | null; onClo
   return (
     <Modal title={existing ? `Edit ${existing.name}` : 'New category'} onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '84px 1fr', gap: 14 }}>
-          <label className="field">
-            Icon
-            <input value={icon} onChange={(e) => setIcon(e.target.value)} maxLength={4} style={{ textAlign: 'center', fontSize: 18 }} />
-          </label>
-          <label className="field">
-            Name
-            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Japan trip spending" />
-          </label>
+        <label className="field">
+          Name
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Japan trip spending" />
+        </label>
+        <div className="field" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          Icon
+          <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+            {CATEGORY_ICONS.map((i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setIcon(i)}
+                className="glyph"
+                style={{
+                  cursor: 'pointer',
+                  border: 'none',
+                  outline: i === icon ? '2px solid var(--cobalt)' : 'none',
+                  background: i === icon ? 'rgba(42,70,208,0.1)' : undefined,
+                }}
+              >
+                <Icon name={i} size={18} />
+              </button>
+            ))}
+          </div>
         </div>
         <label className="field">
           Group
@@ -124,7 +146,7 @@ function CategoryModal({ existing, onClose }: { existing: Category | null; onClo
             actions.upsertCategory({
               id: existing?.id ?? uid('cat'),
               name: name.trim(),
-              icon: icon || '📦',
+              icon: icon || 'box',
               group,
               discretionary,
               essential,

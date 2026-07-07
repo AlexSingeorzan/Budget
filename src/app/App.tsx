@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Icon } from './components/icons';
 import { actions, useStore, type UIState } from './state/store';
 import { useDerived } from './state/derived';
 import { Overview } from './views/Dashboard';
@@ -19,9 +20,9 @@ const NAV: Array<{ id: UIState['view']; label: string }> = [
 ];
 
 const MORE: Array<{ id: UIState['view']; label: string; icon: string }> = [
-  { id: 'review', label: 'Monthly Review', icon: '▤' },
-  { id: 'categories', label: 'Categories', icon: '⊞' },
-  { id: 'import', label: 'Import & Data', icon: '⇪' },
+  { id: 'review', label: 'Monthly Review', icon: 'file' },
+  { id: 'categories', label: 'Categories', icon: 'grid' },
+  { id: 'import', label: 'Import & Data', icon: 'upload' },
 ];
 
 export function App() {
@@ -65,12 +66,14 @@ export function App() {
           ))}
         </nav>
         <div style={{ position: 'relative' }}>
-          <button className="orb glass-bar" aria-label="More" onClick={() => setMoreOpen((o) => !o)}>⋯</button>
+          <button className="orb glass-bar" aria-label="More" onClick={() => setMoreOpen((o) => !o)}>
+            <Icon name="dots" size={20} strokeWidth={2.4} style={{ verticalAlign: 'middle' }} />
+          </button>
           {moreOpen && (
             <div className="menu-sheet">
               {MORE.map((item) => (
                 <button key={item.id} onClick={() => actions.navigate(item.id)}>
-                  <span style={{ width: 18, textAlign: 'center', color: 'var(--ink-3)' }}>{item.icon}</span>
+                  <Icon name={item.icon} size={17} className="faint" />
                   {item.label}
                 </button>
               ))}
@@ -85,12 +88,16 @@ export function App() {
 
       {fabOpen && (
         <div className="fab-menu">
-          <button onClick={() => actions.navigate('goals', 'create-goal')}>◎&ensp;New goal</button>
-          <button onClick={() => actions.navigate('import')}>⇪&ensp;Import statements</button>
+          <button onClick={() => actions.navigate('goals', 'create-goal')} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Icon name="target" size={16} className="faint" />New goal
+          </button>
+          <button onClick={() => actions.navigate('import')} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Icon name="upload" size={16} className="faint" />Import statements
+          </button>
         </div>
       )}
       <button className="fab" aria-label="Quick actions" onClick={() => setFabOpen((o) => !o)}>
-        {fabOpen ? '×' : '+'}
+        <Icon name={fabOpen ? 'x' : 'plus'} size={24} strokeWidth={1.8} style={{ verticalAlign: 'middle' }} />
       </button>
     </>
   );

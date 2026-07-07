@@ -9,46 +9,46 @@ let order = 0;
  */
 export const DEFAULT_CATEGORIES: Category[] = [
   // Money coming in
-  cat('salary', 'Salary', 'income', '💼', { essential: false }),
-  cat('other-income', 'Other Income', 'income', '🪙'),
+  cat('salary', 'Salary', 'income', 'briefcase', { essential: false }),
+  cat('other-income', 'Other Income', 'income', 'coins'),
 
   // Bills (fixed commitments)
-  cat('rent-mortgage', 'Rent / Mortgage', 'bills', '🏠', { essential: true }),
-  cat('utilities', 'Utilities', 'bills', '💡', { essential: true }),
-  cat('phone', 'Phone Bill', 'bills', '📱', { essential: true }),
-  cat('subscriptions', 'Subscriptions', 'bills', '🔁', { discretionary: true }),
-  cat('gym', 'Gym', 'bills', '🏋️'),
-  cat('insurance', 'Insurance', 'bills', '🛡️', { essential: true }),
-  cat('fuel', 'Fuel', 'bills', '⛽', { essential: true }),
-  cat('transport', 'Transport / Leap Card', 'bills', '🚌', { essential: true }),
-  cat('grooming', 'Haircuts & Nails', 'bills', '💇', { discretionary: true }),
+  cat('rent-mortgage', 'Rent / Mortgage', 'bills', 'home', { essential: true }),
+  cat('utilities', 'Utilities', 'bills', 'bolt', { essential: true }),
+  cat('phone', 'Phone Bill', 'bills', 'phone', { essential: true }),
+  cat('subscriptions', 'Subscriptions', 'bills', 'repeat', { discretionary: true }),
+  cat('gym', 'Gym', 'bills', 'dumbbell'),
+  cat('insurance', 'Insurance', 'bills', 'shield', { essential: true }),
+  cat('fuel', 'Fuel', 'bills', 'fuel', { essential: true }),
+  cat('transport', 'Transport / Leap Card', 'bills', 'bus', { essential: true }),
+  cat('grooming', 'Haircuts & Nails', 'bills', 'scissors', { discretionary: true }),
 
   // Debt
-  cat('debt', 'Debt Repayments', 'debt', '💳', { essential: true }),
+  cat('debt', 'Debt Repayments', 'debt', 'card', { essential: true }),
 
   // Spending
-  cat('groceries', 'Groceries', 'spending', '🛒', { essential: true }),
-  cat('eating-out', 'Eating Out', 'spending', '🍽️', { discretionary: true }),
-  cat('takeaway', 'Takeaway', 'spending', '🛵', { discretionary: true }),
-  cat('coffee', 'Coffee', 'spending', '☕', { discretionary: true }),
-  cat('snacks-drinks', 'Snacks & Drinks', 'spending', '🥤', { discretionary: true }),
-  cat('shopping', 'Shopping', 'spending', '🛍️', { discretionary: true }),
-  cat('date-nights', 'Date Nights', 'spending', '🌹', { discretionary: true }),
-  cat('shared-treat-fund', 'Shared Treat Fund', 'spending', '🎁', { discretionary: true }),
-  cat('entertainment', 'Entertainment', 'spending', '🎬', { discretionary: true }),
-  cat('health', 'Health & Pharmacy', 'spending', '💊', { essential: true }),
-  cat('travel', 'Travel', 'spending', '✈️', { discretionary: true }),
-  cat('gifts-events', 'Gifts & Events', 'spending', '🎉', { discretionary: true }),
-  cat('cash', 'Cash Withdrawals', 'spending', '🏧', { discretionary: true }),
-  cat('misc', 'Miscellaneous', 'spending', '📦', { discretionary: true }),
+  cat('groceries', 'Groceries', 'spending', 'cart', { essential: true }),
+  cat('eating-out', 'Eating Out', 'spending', 'dining', { discretionary: true }),
+  cat('takeaway', 'Takeaway', 'spending', 'scooter', { discretionary: true }),
+  cat('coffee', 'Coffee', 'spending', 'coffee', { discretionary: true }),
+  cat('snacks-drinks', 'Snacks & Drinks', 'spending', 'cup', { discretionary: true }),
+  cat('shopping', 'Shopping', 'spending', 'bag', { discretionary: true }),
+  cat('date-nights', 'Date Nights', 'spending', 'heart', { discretionary: true }),
+  cat('shared-treat-fund', 'Shared Treat Fund', 'spending', 'gift', { discretionary: true }),
+  cat('entertainment', 'Entertainment', 'spending', 'film', { discretionary: true }),
+  cat('health', 'Health & Pharmacy', 'spending', 'pill', { essential: true }),
+  cat('travel', 'Travel', 'spending', 'plane', { discretionary: true }),
+  cat('gifts-events', 'Gifts & Events', 'spending', 'sparkle', { discretionary: true }),
+  cat('cash', 'Cash Withdrawals', 'spending', 'banknote', { discretionary: true }),
+  cat('misc', 'Miscellaneous', 'spending', 'box', { discretionary: true }),
 
   // Savings & investing
-  cat('savings-transfer', 'Savings Contributions', 'savings', '🏦'),
-  cat('pension', 'Pension', 'savings', '🌱'),
-  cat('investments', 'Investments', 'savings', '📈'),
+  cat('savings-transfer', 'Savings Contributions', 'savings', 'bank'),
+  cat('pension', 'Pension', 'savings', 'sprout'),
+  cat('investments', 'Investments', 'savings', 'chart'),
 
   // System
-  cat('uncategorized', 'Uncategorised', 'system', '❓'),
+  cat('uncategorized', 'Uncategorised', 'system', 'circle'),
 ];
 
 function cat(

@@ -43,14 +43,14 @@ export function defaultGoals(today: ISODate): Goal[] {
     ...opts,
   });
   return [
-    mk('emergency-fund', 'Emergency Fund', '🛟', 1_500_000, 920_000, null, 40_000, {
+    mk('emergency-fund', 'Emergency Fund', 'lifebuoy', 1_500_000, 920_000, null, 40_000, {
       kind: 'emergencyFund', priority: 1, essential: true,
     }),
-    mk('mortgage-saver', 'Mortgage Saver', '🏠', 7_500_000, 3_850_000, '2028-01-31', 120_000, { priority: 1, essential: true }),
-    mk('gifts-events', 'Gifts & Events', '🎉', 150_000, 42_000, addMonths(today, 6), 15_000),
-    mk('car-nct', 'Car / NCT Buffer', '🚗', 200_000, 65_000, addMonths(today, 10), 12_000),
-    mk('pension-milly', 'Pension (Milly)', '🌱', 2_000_000, 480_000, null, 25_000, { priority: 3, essential: true }),
-    mk('pension-alex', 'Pension (Alex)', '🌱', 2_000_000, 510_000, null, 25_000, { priority: 3, essential: true }),
+    mk('mortgage-saver', 'Mortgage Saver', 'home', 7_500_000, 3_850_000, '2028-01-31', 120_000, { priority: 1, essential: true }),
+    mk('gifts-events', 'Gifts & Events', 'gift', 150_000, 42_000, addMonths(today, 6), 15_000),
+    mk('car-nct', 'Car / NCT Buffer', 'car', 200_000, 65_000, addMonths(today, 10), 12_000),
+    mk('pension-milly', 'Pension (Milly)', 'sprout', 2_000_000, 480_000, null, 25_000, { priority: 3, essential: true }),
+    mk('pension-alex', 'Pension (Alex)', 'sprout', 2_000_000, 510_000, null, 25_000, { priority: 3, essential: true }),
   ];
 }
 

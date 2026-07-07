@@ -114,14 +114,14 @@ export function generatePredictions(
       proj.overUnderCents > 0
         ? {
             id: 'month-projection',
-            icon: '🔮',
+            icon: 'eye',
             severity: 'warn',
             title: `At your current pace you'll finish this month ${fmt(proj.overUnderCents)} over budget`,
             body: `Projected ${fmt(proj.projectedCents)} against a normal month of ${fmt(proj.baselineCents)}.`,
           }
         : {
             id: 'month-projection',
-            icon: '🔮',
+            icon: 'eye',
             severity: 'good',
             title: `On pace to finish this month ${fmt(-proj.overUnderCents)} under budget`,
             body: `Projected ${fmt(proj.projectedCents)} against a normal month of ${fmt(proj.baselineCents)}.`,
@@ -136,7 +136,7 @@ export function generatePredictions(
     if (runway.daysLeft === 0) {
       out.push({
         id: 'runway',
-        icon: '⛽',
+        icon: 'fuel',
         severity: 'warn',
         title: `Discretionary budget for this month is fully spent`,
         body: `${fmt(runway.spentCents)} of ${fmt(runway.budgetCents)} used with ${dim - daysGone} days to go.`,
@@ -144,7 +144,7 @@ export function generatePredictions(
     } else if (runway.daysLeft < dim - daysGone) {
       out.push({
         id: 'runway',
-        icon: '⏳',
+        icon: 'hourglass',
         severity: 'warn',
         title: `You'll run out of discretionary spending in ${runway.daysLeft} days`,
         body: `${fmt(runway.budgetCents - runway.spentCents)} left of ${fmt(runway.budgetCents)}, at your current daily pace.`,

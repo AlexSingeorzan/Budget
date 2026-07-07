@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { fmt, fmtWhole } from '@core/model/money';
+import { Icon } from './icons';
 
 /** An editorial section: a numbered Swiss label with a hairline rule, then room. */
 export function Section(props: {
@@ -51,7 +52,7 @@ export function Modal(props: { title: string; onClose: () => void; children: Rea
       <div className="modal" role="dialog" aria-label={props.title}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
           <h2 className="title-lg">{props.title}</h2>
-          <button className="btn ghost small" onClick={props.onClose} aria-label="Close">✕</button>
+          <button className="btn ghost small" onClick={props.onClose} aria-label="Close"><Icon name="x" size={16} /></button>
         </div>
         {props.children}
       </div>
@@ -70,7 +71,9 @@ export function Disclosure(props: { summary: ReactNode; children: ReactNode; def
         role="button"
         aria-expanded={open}
       >
-        <span className={`chevron ${open ? 'open' : ''}`}>▶</span>
+        <span className={`chevron ${open ? 'open' : ''}`} style={{ display: 'inline-flex' }}>
+          <Icon name="chevron" size={16} />
+        </span>
         <div style={{ flex: 1, minWidth: 0 }}>{props.summary}</div>
       </div>
       {open && <div className="disclosure-body">{props.children}</div>}
@@ -121,7 +124,7 @@ export function EmptyState(props: { icon: string; title: string; body: string; a
   return (
     <Card className="pad-lg">
       <div style={{ textAlign: 'center', padding: '24px 0' }}>
-        <div style={{ fontSize: 40, marginBottom: 16 }}>{props.icon}</div>
+        <div style={{ marginBottom: 16, color: 'var(--ink-3)' }}><Icon name={props.icon} size={40} strokeWidth={1.2} /></div>
         <div className="title-lg" style={{ marginBottom: 10 }}>{props.title}</div>
         <div className="muted" style={{ maxWidth: 400, margin: '0 auto 22px', fontSize: 14.5 }}>{props.body}</div>
         {props.action}

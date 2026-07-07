@@ -99,7 +99,7 @@ function statusMessage(p: {
   plannedMonthlyCents: Cents;
   remainingCents: Cents;
 }): string {
-  if (p.complete) return 'Goal reached. 🎉';
+  if (p.complete) return 'Goal reached.';
   if (p.pastDeadline) return `Deadline passed with ${fmt(p.remainingCents)} still to save — set a new target date.`;
   if (p.requiredMonthlyCents === null) {
     return p.plannedMonthlyCents > 0

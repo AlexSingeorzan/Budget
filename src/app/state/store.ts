@@ -26,8 +26,10 @@ function load(): StoreState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as { data: AppData; isDemo: boolean };
-      if (parsed.data?.schemaVersion === 1) {
-        return { data: parsed.data, ui: { view: 'dashboard', isDemo: parsed.isDemo ?? false, intent: null } };
+      // Demo data is regenerated fresh each load (keeps it relative to today
+      // and picks up new seed content); real data is preserved as-is.
+      if (parsed.data?.schemaVersion === 1 && !parsed.isDemo) {
+        return { data: parsed.data, ui: { view: 'dashboard', isDemo: false, intent: null } };
       }
     }
   } catch {

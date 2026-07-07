@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { actions } from '../state/store';
 import type { Derived } from '../state/derived';
 import { Card, Section, Tag } from '../components/ui';
+import { Icon } from '../components/icons';
 import { parseStatementCSV, parseStatementText, type ParsedStatement } from '@core/import/parse';
 import { fmt } from '@core/model/money';
 
@@ -83,7 +84,7 @@ export function Import({ d }: { d: Derived }) {
           onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); void handleFiles(e.dataTransfer.files); }}
         >
-          <div style={{ fontSize: 30, marginBottom: 14, opacity: 0.8 }}>⇪</div>
+          <div style={{ marginBottom: 16 }}><Icon name="upload" size={34} strokeWidth={1.3} /></div>
           <div className="title-lg" style={{ color: 'var(--ink)', fontWeight: 460 }}>
             {busy ? 'Reading files…' : 'Drop bank statements here'}
           </div>
@@ -117,7 +118,7 @@ export function Import({ d }: { d: Derived }) {
             <div className="list">
               {pending.map((f, i) => (
                 <div className="list-row" key={`${f.name}-${i}`}>
-                  <div className="glyph">{f.status === 'imported' ? '✓' : f.status === 'failed' ? '!' : '📄'}</div>
+                  <div className="glyph"><Icon name={f.status === 'imported' ? 'check' : f.status === 'failed' ? 'alert' : 'file'} /></div>
                   <div className="grow">
                     <div className="primary">{f.name}</div>
                     <div className="secondary">

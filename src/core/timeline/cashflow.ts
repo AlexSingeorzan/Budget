@@ -68,7 +68,7 @@ export function buildTimeline(
       events.push({
         date: next,
         label: item.label,
-        icon: item.direction === 'in' ? '💼' : item.isSubscription ? '🔁' : '🧾',
+        icon: item.direction === 'in' ? 'briefcase' : item.isSubscription ? 'repeat' : 'receipt',
         amountCents: item.direction === 'in' ? item.avgAmountCents : -item.avgAmountCents,
         kind: item.direction === 'in' ? 'income' : item.isSubscription ? 'subscription' : 'bill',
       });

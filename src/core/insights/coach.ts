@@ -7,6 +7,15 @@ import type { GoalPlan } from '../goals/engine';
 
 export type InsightSeverity = 'good' | 'info' | 'warn' | 'action';
 
+/** "APPLE.COM/BILL ICLOUD" → "Apple.com/bill Icloud" — statement text, made calm. */
+export function prettyLabel(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/(^|[\s/])(\w)/g, (_m, pre, ch) => pre + ch.toUpperCase());
+}
+
 export interface Insight {
   id: string;
   severity: InsightSeverity;
@@ -53,7 +62,7 @@ function spendVsNormal(ctx: CoachContext): Insight[] {
       ? {
           id: 'spend-vs-normal',
           severity: 'warn',
-          icon: '📈',
+          icon: 'trend-up',
           title: `You've spent ${fmt(diff)} more than normal this month`,
           body: `By day ${dayOfMonth} you'd usually be at ${fmtWhole(expectedByNow)}; you're at ${fmtWhole(spent)}.`,
           amountCents: diff,
@@ -61,7 +70,7 @@ function spendVsNormal(ctx: CoachContext): Insight[] {
       : {
           id: 'spend-vs-normal',
           severity: 'good',
-          icon: '📉',
+          icon: 'trend-down',
           title: `You're ${fmt(-diff)} under your usual pace this month`,
           body: `By day ${dayOfMonth} you'd usually be at ${fmtWhole(expectedByNow)}; you're at ${fmtWhole(spent)}.`,
           amountCents: diff,
@@ -112,7 +121,7 @@ function subscriptionInsights(ctx: CoachContext): Insight[] {
     {
       id: 'subs-total',
       severity: 'info',
-      icon: '🔁',
+      icon: 'repeat',
       title: `Your subscriptions now total ${fmt(monthlyTotalCents)}/month`,
       body: `${items.length} active recurring services — ${fmtWhole(monthlyTotalCents * 12)} a year.`,
       amountCents: monthlyTotalCents,
@@ -125,9 +134,9 @@ function subscriptionInsights(ctx: CoachContext): Insight[] {
     out.push({
       id: 'subs-cancel',
       severity: 'action',
-      icon: '✂️',
+      icon: 'scissors',
       title: `Cancelling two little-used subscriptions would save ${fmtWhole(yearly)}/year`,
-      body: `${cheapest.map((c) => c.label).join(' and ')} are your smallest — if you're not using them, that's free money.`,
+      body: `${cheapest.map((c) => prettyLabel(c.label)).join(' and ')} are your smallest — if you're not using them, that's free money.`,
       amountCents: yearly,
     });
   }
@@ -157,7 +166,7 @@ function paydayEffect(ctx: CoachContext): Insight[] {
     {
       id: 'payday-effect',
       severity: 'warn',
-      icon: '💸',
+      icon: 'banknote',
       title: `You spend more right after payday`,
       body: `${Math.round(share * 100)}% of your fun spending happens in the 5 days after payday. Moving savings transfers to payday itself would remove the temptation.`,
     },
@@ -199,8 +208,8 @@ function priceCreep(ctx: CoachContext): Insight[] {
   return crept.slice(0, 3).map((r) => ({
     id: `creep-${r.merchant}`,
     severity: 'warn',
-    icon: '🐌',
-    title: `${r.label} has quietly gone up ${r.priceChangePct}%`,
+    icon: 'arrow-up-right',
+    title: `${prettyLabel(r.label)} has quietly gone up ${r.priceChangePct}%`,
     body: `Was ${fmt(Math.round(r.avgAmountCents / (1 + r.priceChangePct / 100)))}, now ${fmt(r.lastAmountCents)} per ${r.cadence.replace('ly', '')}. Worth reviewing.`,
   }));
 }

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { actions } from '../state/store';
 import type { Derived } from '../state/derived';
-import { Card, Pill } from '../components/ui';
+import { Card, Section, Tag } from '../components/ui';
 import { parseStatementCSV, parseStatementText, type ParsedStatement } from '@core/import/parse';
 import { fmt } from '@core/model/money';
 
@@ -64,44 +64,47 @@ export function Import({ d }: { d: Derived }) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="page-title">Import statements</h1>
-          <p className="page-sub">
-            Drop in months or years of PDFs and CSVs — duplicates are removed, transfers between your own accounts are
-            detected, and everything is categorised automatically.
-          </p>
-        </div>
-      </div>
+      <Section>
+        <div className="eyebrow" style={{ marginBottom: 14 }}>Import</div>
+        <h1 className="headline" style={{ maxWidth: 720 }}>
+          Drop in months — or years — of statements.
+        </h1>
+        <p className="muted" style={{ marginTop: 10, maxWidth: 620 }}>
+          Duplicates are removed, transfers between your own accounts are recognised, and every merchant is categorised
+          automatically. Everything stays on this device.
+        </p>
+      </Section>
 
-      <div
-        className={`dropzone ${over ? 'over' : ''}`}
-        onClick={() => fileInput.current?.click()}
-        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); void handleFiles(e.dataTransfer.files); }}
-      >
-        <div style={{ fontSize: 34, marginBottom: 10 }}>📄</div>
-        <div style={{ fontSize: 16, fontWeight: 650, color: 'var(--ink)' }}>
-          {busy ? 'Reading files…' : 'Drop bank statements here'}
+      <Section delay={80}>
+        <div
+          className={`dropzone ${over ? 'over' : ''}`}
+          onClick={() => fileInput.current?.click()}
+          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => { e.preventDefault(); setOver(false); void handleFiles(e.dataTransfer.files); }}
+        >
+          <div style={{ fontSize: 30, marginBottom: 14, opacity: 0.8 }}>⇪</div>
+          <div className="title-lg" style={{ color: 'var(--ink)', fontWeight: 460 }}>
+            {busy ? 'Reading files…' : 'Drop bank statements here'}
+          </div>
+          <div className="small" style={{ marginTop: 6 }}>
+            Revolut current & credit · Bank of Ireland · any CSV export
+          </div>
+          <input
+            ref={fileInput}
+            type="file"
+            multiple
+            accept=".pdf,.csv,.txt"
+            style={{ display: 'none' }}
+            onChange={(e) => e.target.files && void handleFiles(e.target.files)}
+          />
         </div>
-        <div style={{ fontSize: 13, marginTop: 4 }}>
-          Revolut (current & credit) · Bank of Ireland · any CSV export — as many files as you like
-        </div>
-        <input
-          ref={fileInput}
-          type="file"
-          multiple
-          accept=".pdf,.csv,.txt"
-          style={{ display: 'none' }}
-          onChange={(e) => e.target.files && void handleFiles(e.target.files)}
-        />
-      </div>
+      </Section>
 
       {pending.length > 0 && (
-        <Card
-          title="Files"
-          className="hero"
+        <Section
+          eyebrow="Files"
+          delay={0}
           right={
             readyCount > 0 && (
               <button className="btn primary small" onClick={importAll}>
@@ -110,64 +113,58 @@ export function Import({ d }: { d: Derived }) {
             )
           }
         >
-          <div style={{ marginTop: 4 }}>
-            {pending.map((f, i) => (
-              <div className="row" key={`${f.name}-${i}`}>
-                <div className="icon-bubble">{f.status === 'imported' ? '✅' : f.status === 'failed' ? '⚠️' : '📄'}</div>
-                <div className="grow">
-                  <div className="title">{f.name}</div>
-                  <div className="sub">
-                    {f.status === 'imported' && f.result
-                      ? `Imported ${f.result.added} new · ${f.result.duplicates} duplicates skipped · ${f.result.transfersDetected} transfer pairs linked`
-                      : `${f.parsed.bank} · ${f.parsed.transactions.length} transactions found`}
-                    {f.parsed.warnings.map((wn, j) => (
-                      <div key={j} style={{ color: 'var(--warn)' }}>{wn}</div>
-                    ))}
+          <Card>
+            <div className="list">
+              {pending.map((f, i) => (
+                <div className="list-row" key={`${f.name}-${i}`}>
+                  <div className="glyph">{f.status === 'imported' ? '✓' : f.status === 'failed' ? '!' : '📄'}</div>
+                  <div className="grow">
+                    <div className="primary">{f.name}</div>
+                    <div className="secondary">
+                      {f.status === 'imported' && f.result
+                        ? `${f.result.added} new · ${f.result.duplicates} duplicates skipped · ${f.result.transfersDetected} transfer pairs linked`
+                        : `${f.parsed.bank} · ${f.parsed.transactions.length} transactions found`}
+                      {f.parsed.warnings.map((wn, j) => (
+                        <div key={j} style={{ color: 'var(--amber-ink)' }}>{wn}</div>
+                      ))}
+                    </div>
                   </div>
+                  {f.status === 'ready' && (
+                    <select
+                      value={f.accountId}
+                      onChange={(e) => setPending((p) => p.map((x, j) => (j === i ? { ...x, accountId: e.target.value } : x)))}
+                    >
+                      {d.data.accounts.map((a) => (
+                        <option key={a.id} value={a.id}>{a.name}</option>
+                      ))}
+                    </select>
+                  )}
+                  {f.status === 'imported' && <Tag accent>done</Tag>}
                 </div>
-                {f.status === 'ready' && (
-                  <select value={f.accountId} onChange={(e) => setPending((p) => p.map((x, j) => (j === i ? { ...x, accountId: e.target.value } : x)))}>
-                    {d.data.accounts.map((a) => (
-                      <option key={a.id} value={a.id}>{a.name}</option>
-                    ))}
-                  </select>
-                )}
-                {f.status === 'imported' && <Pill tone="good">Done</Pill>}
-              </div>
-            ))}
-          </div>
-        </Card>
+              ))}
+            </div>
+          </Card>
+        </Section>
       )}
 
-      <div className="grid cols-2" style={{ marginTop: 16 }}>
-        <Card title="How it works">
-          <ul style={{ fontSize: 13.5, color: 'var(--ink-2)', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 7 }}>
-            <li>Upload the same statement twice — nothing duplicates. Overlapping months merge cleanly.</li>
-            <li>Top-ups between your own accounts are matched into transfer pairs and excluded from spending.</li>
-            <li>Merchants are auto-categorised (Tesco → Groceries, Circle K → Fuel…). Correct one and the app learns your preference forever.</li>
-            <li>All data stays on this device — nothing is uploaded anywhere.</li>
-          </ul>
-        </Card>
-        <Card title="Data">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13.5 }}>
-            <div style={{ color: 'var(--ink-2)' }}>
-              {d.data.transactions.length.toLocaleString()} transactions on file
-              {d.isDemo && ' (demo data — your first real import replaces it)'}.
-              Total balance {fmt(d.totalBalanceCents)}.
-            </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button className="btn small" onClick={() => actions.loadDemoData()}>Load demo data</button>
-              <button className="btn small" onClick={() => actions.redetectTransfers()}>Re-detect transfers</button>
-              <button
-                className="btn small danger"
-                onClick={() => window.confirm('Delete all transactions, goals and rules on this device?') && actions.clearAllData()}
-              >
-                Erase everything
-              </button>
-            </div>
+      <Section eyebrow="Data" delay={140}>
+        <Card>
+          <p className="muted" style={{ fontSize: 14.5 }}>
+            {d.data.transactions.length.toLocaleString()} transactions on file
+            {d.isDemo && ' — demo data; your first real import replaces it'}. Total balance {fmt(d.totalBalanceCents)}.
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
+            <button className="btn small" onClick={() => actions.loadDemoData()}>Load demo data</button>
+            <button className="btn small" onClick={() => actions.redetectTransfers()}>Re-detect transfers</button>
+            <button
+              className="btn quiet-danger small"
+              onClick={() => window.confirm('Delete all transactions, goals and rules on this device?') && actions.clearAllData()}
+            >
+              Erase everything
+            </button>
           </div>
         </Card>
-      </div>
+      </Section>
     </>
   );
 }

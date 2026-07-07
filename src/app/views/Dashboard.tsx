@@ -1,21 +1,52 @@
 import { actions } from '../state/store';
 import type { Derived } from '../state/derived';
-import { Card, Pill, Stat } from '../components/ui';
-import { AreaChart, CategoryBars, MonthlyBars, ProgressRing } from '../components/charts';
+import { BigMoney, Card, Disclosure, Hairline, Section, Tag } from '../components/ui';
+import { CategoryBars, LineChart, Sparkline } from '../components/charts';
 import { fmt, fmtWhole } from '@core/model/money';
-import { fmtDateShort, monthKey, monthKeyToLabel } from '@core/model/dates';
+import { fmtDate, monthKey, monthKeyToLabel } from '@core/model/dates';
 import { spendByCategoryByMonth } from '@core/analytics/aggregate';
 
-const RING_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--series-5)'];
+export function Overview({ d }: { d: Derived }) {
+  const proj = d.monthProjection;
+  const lastFull = d.months.length >= 2 ? d.months[d.months.length - 2] : null;
+  const savingsRate = lastFull && lastFull.incomeCents > 0
+    ? Math.round(((lastFull.incomeCents - lastFull.expenseCents) / lastFull.incomeCents) * 100)
+    : null;
 
-export function Dashboard({ d }: { d: Derived }) {
+  let monthSentence: string | null = null;
+  if (proj && proj.daysElapsed >= 3 && proj.baselineCents > 0) {
+    const diff = proj.projectedCents - proj.baselineCents;
+    monthSentence =
+      Math.abs(diff) < Math.max(10_000, proj.baselineCents * 0.05)
+        ? `This month is tracking normally — ${fmtWhole(proj.spentSoFarCents)} spent so far.`
+        : diff > 0
+          ? `You're trending ${fmtWhole(diff)} above a normal month.`
+          : `You're trending ${fmtWhole(-diff)} below a normal month — nicely done.`;
+  }
+
+  const smartest =
+    d.insights.find((i) => i.severity === 'action') ??
+    d.predictions.find((p) => p.severity === 'warn') ??
+    d.insights[0] ??
+    d.predictions[0];
+
+  const onTrack = d.goalPlans.filter((p) => p.complete || p.onTrack !== false).length;
+  const goalsSentence =
+    d.goalPlans.length === 0
+      ? 'No goals yet.'
+      : onTrack === d.goalPlans.length
+        ? 'On track for every goal.'
+        : `On track for ${onTrack} of ${d.goalPlans.length}.`;
+  const avgProgress = d.goalPlans.length
+    ? d.goalPlans.reduce((s, p) => s + p.pctComplete, 0) / d.goalPlans.length
+    : 0;
+
   const thisMonth = monthKey(d.today);
   const byMonth = spendByCategoryByMonth(d.data.transactions);
   const cur = byMonth.get(thisMonth) ?? new Map<string, number>();
-  const prevKey = d.months.length >= 2 ? d.months[d.months.length - 2].month : null;
-  const prev = prevKey ? byMonth.get(prevKey) : undefined;
+  const prev = lastFull ? byMonth.get(lastFull.month) : undefined;
   const categoryRows = d.data.categories
-    .filter((c) => c.group !== 'income' && c.group !== 'system' && !c.archived)
+    .filter((c) => c.group !== 'income' && c.group !== 'system' && c.group !== 'savings' && !c.archived)
     .map((c) => {
       const v = cur.get(c.id) ?? 0;
       const p = prev?.get(c.id) ?? 0;
@@ -24,133 +55,102 @@ export function Dashboard({ d }: { d: Derived }) {
     .filter((r) => r.valueCents > 0)
     .sort((a, b) => b.valueCents - a.valueCents);
 
-  // "What is the smartest financial decision I can make today?"
-  const smartest =
-    d.insights.find((i) => i.severity === 'action') ??
-    d.predictions.find((p) => p.severity === 'warn') ??
-    d.insights[0];
-
-  const proj = d.monthProjection;
-  const lastFull = d.months.length >= 2 ? d.months[d.months.length - 2] : null;
-  // Savings transfers count as money kept, not spent.
-  const savingsRate = lastFull && lastFull.incomeCents > 0
-    ? Math.round(((lastFull.incomeCents - lastFull.expenseCents) / lastFull.incomeCents) * 100)
-    : null;
+  const spendTrend = d.months.slice(-7).map((m) => m.expenseCents);
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="page-title">Good {greeting()}, Alex</h1>
-          <p className="page-sub">{new Date().toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+      {/* The room you walk into — bare typography in the light, no frame. */}
+      <section className="reveal">
+        <div className="eyebrow" style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12 }}>
+          Total balance {d.isDemo && <Tag accent>demo data</Tag>}
         </div>
-        {d.isDemo && (
-          <Pill tone="accent">
-            Demo data — <button onClick={() => actions.navigate('import')} style={{ all: 'unset', cursor: 'pointer', textDecoration: 'underline' }}>import your statements</button>
-          </Pill>
+        <BigMoney cents={d.totalBalanceCents} />
+        {monthSentence && (
+          <p className="headline muted" style={{ marginTop: 28, maxWidth: 720, fontWeight: 320 }}>{monthSentence}</p>
         )}
-      </div>
+      </section>
 
+      {/* One thought. Not twelve widgets. */}
       {smartest && (
-        <Card className="hero" title="Smartest move today">
-          <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-            <div className="icon-bubble" style={{ width: 44, height: 44, fontSize: 22 }}>{smartest.icon}</div>
-            <div>
-              <div style={{ fontSize: 17, fontWeight: 650, letterSpacing: '-0.01em' }}>{smartest.title}</div>
-              <div style={{ color: 'var(--ink-2)', fontSize: 14, marginTop: 4 }}>{'body' in smartest ? smartest.body : ''}</div>
-              <button className="btn small" style={{ marginTop: 12 }} onClick={() => actions.navigate('coach')}>
-                See all coaching →
-              </button>
-            </div>
-          </div>
-        </Card>
+        <Section eyebrow="Worth your attention" index="01" delay={120}>
+          <h2 className="headline" style={{ maxWidth: 800 }}>{smartest.title}.</h2>
+          <p className="muted" style={{ marginTop: 14, maxWidth: 640, fontSize: 16 }}>{smartest.body}</p>
+          <button className="link" style={{ marginTop: 22 }} onClick={() => actions.navigate('coach')}>
+            Explore insights →
+          </button>
+        </Section>
       )}
 
-      <div className="grid cols-4" style={{ marginTop: 16 }}>
-        <Stat label="Total balance" value={fmtWhole(d.totalBalanceCents)} sub="across all accounts" />
-        <Stat
-          label="Spent this month"
-          value={fmtWhole(proj?.spentSoFarCents ?? 0)}
-          sub={proj ? <>projected {fmtWhole(proj.projectedCents)} · normal {fmtWhole(proj.baselineCents)}</> : undefined}
-          tone={proj && proj.overUnderCents > Math.max(15_000, proj.baselineCents * 0.1) ? 'down' : undefined}
-        />
-        <Stat
-          label={`Savings rate (${prevKey ? monthKeyToLabel(prevKey).split(' ')[0] : '—'})`}
-          value={savingsRate !== null ? `${savingsRate}%` : '—'}
-          tone={savingsRate !== null && savingsRate > 0 ? 'up' : undefined}
-          sub="of income kept"
-        />
-        <Stat
-          label="Subscriptions"
-          value={fmt(d.subscriptions.monthlyTotalCents)}
-          sub={`${d.subscriptions.items.length} active · ${fmtWhole(d.subscriptions.monthlyTotalCents * 12)}/year`}
-        />
-      </div>
+      {/* One beautiful visual. */}
+      <Section
+        eyebrow="The next sixty days"
+        index="02"
+        delay={200}
+        right={<button className="link" onClick={() => actions.navigate('timeline')}>Timeline →</button>}
+      >
+        <Card className="pad-lg">
+          <LineChart
+            points={d.timeline.series.map((p) => ({ date: p.date, valueCents: p.balanceCents }))}
+            low={{ date: d.timeline.lowest.date, valueCents: d.timeline.lowest.balanceCents }}
+            height={250}
+          />
+          <p className="faint small" style={{ marginTop: 22 }}>
+            Lowest point {fmt(d.timeline.lowest.balanceCents)} on {fmtDate(d.timeline.lowest.date)} · ending near{' '}
+            {fmtWhole(d.timeline.endBalanceCents)}
+          </p>
+        </Card>
+      </Section>
 
-      <div style={{ marginTop: 16 }}>
-        <Card
-          title="Goals"
-          right={<button className="btn small" onClick={() => actions.navigate('goals')}>Manage →</button>}
-        >
-          <div style={{ display: 'flex', gap: 22, overflowX: 'auto', paddingBottom: 4 }}>
-            {d.goalPlans.slice(0, 6).map((p, i) => (
-              <div key={p.goal.id} style={{ textAlign: 'center', minWidth: 96 }}>
-                <ProgressRing pct={p.pctComplete} color={RING_COLORS[i % RING_COLORS.length]}>
-                  <span style={{ fontSize: 20 }}>{p.goal.icon}</span>
-                </ProgressRing>
-                <div style={{ fontSize: 12.5, fontWeight: 600, marginTop: 6 }}>{p.goal.name}</div>
-                <div style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>
-                  {Math.round(p.pctComplete)}% · {fmtWhole(p.currentCents)}
+      {/* Three objects. One idea each. */}
+      <Section eyebrow="At a glance" index="03" delay={280}>
+        <div className="object-row">
+          <Card lift onClick={() => actions.navigate('goals')}>
+            <div className="eyebrow">Goals</div>
+            <div className="title-lg" style={{ margin: '18px 0 24px', fontWeight: 420 }}>{goalsSentence}</div>
+            <Hairline pct={avgProgress} />
+            <div className="faint small" style={{ marginTop: 14 }}>{Math.round(avgProgress)}% of the way, overall</div>
+          </Card>
+
+          <Card lift onClick={() => actions.navigate('review')}>
+            <div className="eyebrow">Kept last month</div>
+            <div className="money-lg" style={{ margin: '14px 0 6px' }}>
+              {savingsRate !== null ? `${savingsRate}%` : '—'}
+            </div>
+            <div className="faint small">
+              {lastFull ? `of ${monthKeyToLabel(lastFull.month).split(' ')[0]}'s income` : 'of income'}
+            </div>
+            <div style={{ marginTop: 20 }}><Sparkline values={spendTrend} /></div>
+          </Card>
+
+          <Card lift onClick={() => actions.navigate('coach')}>
+            <div className="eyebrow">Subscriptions</div>
+            <div className="money-lg" style={{ margin: '14px 0 6px' }}>{fmt(d.subscriptions.monthlyTotalCents)}</div>
+            <div className="faint small">
+              a month · {d.subscriptions.items.length} active · {fmtWhole(d.subscriptions.monthlyTotalCents * 12)} a year
+            </div>
+          </Card>
+        </div>
+      </Section>
+
+      {/* Complexity, folded away until asked for. */}
+      {categoryRows.length > 0 && (
+        <Section eyebrow="This month" index="04" delay={340}>
+          <Card>
+            <Disclosure
+              summary={
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <span className="title-lg" style={{ fontWeight: 440 }}>Spending by category</span>
+                  <span className="faint small">{fmtWhole(proj?.spentSoFarCents ?? 0)} so far</span>
                 </div>
+              }
+            >
+              <div style={{ marginTop: 30 }}>
+                <CategoryBars rows={categoryRows} maxRows={9} />
               </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid cols-2" style={{ marginTop: 16 }}>
-        <Card
-          title="Next 60 days — projected balance"
-          right={
-            <span style={{ fontSize: 12, color: 'var(--ink-3)' }}>
-              low {fmtWhole(d.timeline.lowest.balanceCents)} on {fmtDateShort(d.timeline.lowest.date)}
-            </span>
-          }
-        >
-          <AreaChart points={d.timeline.series.map((p) => ({ date: p.date, valueCents: p.balanceCents }))} />
-        </Card>
-        <Card title="Income vs spending">
-          <MonthlyBars months={d.months.slice(-6)} />
-        </Card>
-      </div>
-
-      <div className="grid cols-2" style={{ marginTop: 16 }}>
-        <Card title={`Spending this month (${monthKeyToLabel(thisMonth)})`}>
-          {categoryRows.length > 0 ? (
-            <CategoryBars rows={categoryRows} maxRows={7} />
-          ) : (
-            <div style={{ color: 'var(--ink-3)', fontSize: 13 }}>Nothing spent yet this month.</div>
-          )}
-        </Card>
-        <Card title="Coach highlights" right={<button className="btn small" onClick={() => actions.navigate('coach')}>All →</button>}>
-          <div>
-            {[...d.predictions.slice(0, 2), ...d.insights.slice(0, 3)].slice(0, 4).map((item) => (
-              <div className="row" key={item.id}>
-                <div className="icon-bubble">{item.icon}</div>
-                <div className="grow">
-                  <div className="title">{item.title}</div>
-                  <div className="sub">{item.body}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
+            </Disclosure>
+          </Card>
+        </Section>
+      )}
     </>
   );
-}
-
-function greeting(): string {
-  const h = new Date().getHours();
-  return h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
 }

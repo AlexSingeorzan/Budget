@@ -11,6 +11,8 @@ const STORAGE_KEY = 'financeos-v1';
 export interface UIState {
   view: 'dashboard' | 'transactions' | 'goals' | 'timeline' | 'coach' | 'review' | 'import' | 'categories';
   isDemo: boolean;
+  /** One-shot intent consumed by the target view (e.g. FAB → open goal wizard). */
+  intent: 'create-goal' | null;
 }
 
 interface StoreState {
@@ -25,13 +27,13 @@ function load(): StoreState {
     if (raw) {
       const parsed = JSON.parse(raw) as { data: AppData; isDemo: boolean };
       if (parsed.data?.schemaVersion === 1) {
-        return { data: parsed.data, ui: { view: 'dashboard', isDemo: parsed.isDemo ?? false } };
+        return { data: parsed.data, ui: { view: 'dashboard', isDemo: parsed.isDemo ?? false, intent: null } };
       }
     }
   } catch {
     // corrupted storage → start fresh below
   }
-  return { data: generateDemoData(today), ui: { view: 'dashboard', isDemo: true } };
+  return { data: generateDemoData(today), ui: { view: 'dashboard', isDemo: true, intent: null } };
 }
 
 let state: StoreState = load();
@@ -73,8 +75,14 @@ export function useStore(): StoreState {
 // ---------------------------------------------------------------------------
 
 export const actions = {
-  navigate(view: UIState['view']) {
-    state = { ...state, ui: { ...state.ui, view } };
+  navigate(view: UIState['view'], intent: UIState['intent'] = null) {
+    state = { ...state, ui: { ...state.ui, view, intent } };
+    emit();
+  },
+
+  consumeIntent() {
+    if (!state.ui.intent) return;
+    state = { ...state, ui: { ...state.ui, intent: null } };
     emit();
   },
 

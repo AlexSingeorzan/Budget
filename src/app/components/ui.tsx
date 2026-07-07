@@ -1,40 +1,57 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { fmt, fmtWhole } from '@core/model/money';
 
-export function Card(props: { title?: string; children: ReactNode; className?: string; right?: ReactNode }) {
+/** An editorial section: a numbered Swiss label with a hairline rule, then room. */
+export function Section(props: {
+  eyebrow?: string;
+  index?: string;
+  right?: ReactNode;
+  children: ReactNode;
+  delay?: number;
+}) {
   return (
-    <section className={`card ${props.className ?? ''}`}>
-      {(props.title || props.right) && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-          {props.title && <h3 className="card-title">{props.title}</h3>}
+    <section className="section reveal" style={props.delay ? { animationDelay: `${props.delay}ms` } : undefined}>
+      {props.eyebrow && (
+        <div className="section-label">
+          <span className="eyebrow">
+            {props.index && <span className="idx">{props.index}</span>}
+            {props.eyebrow}
+          </span>
+          <span className="rule" />
           {props.right}
         </div>
       )}
+      {!props.eyebrow && props.right && <div className="section-head">{props.right}</div>}
       {props.children}
     </section>
   );
 }
 
-export function Stat(props: { label: string; value: string; sub?: ReactNode; tone?: 'up' | 'down' }) {
+/** A manufactured glass object floating in the light. */
+export function Card(props: { children: ReactNode; className?: string; lift?: boolean; onClick?: () => void }) {
   return (
-    <div className="card">
-      <div className="stat-label">{props.label}</div>
-      <div className={`stat-value ${props.tone ?? ''}`}>{props.value}</div>
-      {props.sub && <div className="stat-sub">{props.sub}</div>}
+    <div className={`object ${props.lift ? 'lift' : ''} ${props.className ?? ''}`} onClick={props.onClick}>
+      {props.children}
     </div>
   );
 }
 
-export function Pill(props: { tone?: 'good' | 'warn' | 'bad' | 'accent'; children: ReactNode }) {
-  return <span className={`pill ${props.tone ?? ''}`}>{props.children}</span>;
+export function Tag(props: { accent?: boolean; cobalt?: boolean; children: ReactNode }) {
+  return <span className={`chip ${props.accent ? 'warm' : ''} ${props.cobalt ? 'cobalt' : ''}`}>{props.children}</span>;
 }
 
 export function Modal(props: { title: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && props.onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && props.onClose()}>
       <div className="modal" role="dialog" aria-label={props.title}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-          <h2 style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.01em' }}>{props.title}</h2>
-          <button className="btn small" onClick={props.onClose} aria-label="Close">✕</button>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
+          <h2 className="title-lg">{props.title}</h2>
+          <button className="btn ghost small" onClick={props.onClose} aria-label="Close">✕</button>
         </div>
         {props.children}
       </div>
@@ -42,24 +59,73 @@ export function Modal(props: { title: string; onClose: () => void; children: Rea
   );
 }
 
-export function EmptyState(props: { icon: string; title: string; body: string; action?: ReactNode }) {
+/** Complexity unfolds only when asked for. */
+export function Disclosure(props: { summary: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(props.defaultOpen ?? false);
   return (
-    <div className="card" style={{ textAlign: 'center', padding: '48px 24px' }}>
-      <div style={{ fontSize: 40, marginBottom: 12 }}>{props.icon}</div>
-      <div style={{ fontSize: 17, fontWeight: 650, marginBottom: 6 }}>{props.title}</div>
-      <div style={{ color: 'var(--ink-3)', fontSize: 14, maxWidth: 420, margin: '0 auto 16px' }}>{props.body}</div>
-      {props.action}
+    <div>
+      <div
+        onClick={() => setOpen((o) => !o)}
+        style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14 }}
+        role="button"
+        aria-expanded={open}
+      >
+        <span className={`chevron ${open ? 'open' : ''}`}>▶</span>
+        <div style={{ flex: 1, minWidth: 0 }}>{props.summary}</div>
+      </div>
+      {open && <div className="disclosure-body">{props.children}</div>}
     </div>
   );
 }
 
-export function ProgressBar(props: { pct: number; color?: string }) {
+/** A thin filament of warm light. */
+export function Hairline(props: { pct: number; neutral?: boolean }) {
+  const pct = Math.min(100, Math.max(0, props.pct));
   return (
-    <div className="bar-track">
-      <div
-        className="bar-fill"
-        style={{ width: `${Math.min(100, Math.max(0, props.pct))}%`, background: props.color }}
-      />
+    <div className="meter-track">
+      <div className={`meter-fill ${props.neutral ? 'neutral' : ''}`} style={{ width: `${pct}%` }} />
     </div>
+  );
+}
+
+/** Numbers that arrive, softly. */
+export function useCountUp(target: number, durationMs = 1100): number {
+  const [value, setValue] = useState(target);
+  const fromRef = useRef(target);
+  const first = useRef(true);
+  useEffect(() => {
+    const from = first.current ? 0 : fromRef.current;
+    first.current = false;
+    fromRef.current = target;
+    if (from === target) { setValue(target); return; }
+    let raf: number;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 4);
+      setValue(Math.round(from + (target - from) * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, durationMs]);
+  return value;
+}
+
+export function BigMoney(props: { cents: number; className?: string; whole?: boolean }) {
+  const v = useCountUp(props.cents);
+  return <div className={props.className ?? 'display'}>{props.whole === false ? fmt(v) : fmtWhole(v)}</div>;
+}
+
+export function EmptyState(props: { icon: string; title: string; body: string; action?: ReactNode }) {
+  return (
+    <Card className="pad-lg">
+      <div style={{ textAlign: 'center', padding: '24px 0' }}>
+        <div style={{ fontSize: 40, marginBottom: 16 }}>{props.icon}</div>
+        <div className="title-lg" style={{ marginBottom: 10 }}>{props.title}</div>
+        <div className="muted" style={{ maxWidth: 400, margin: '0 auto 22px', fontSize: 14.5 }}>{props.body}</div>
+        {props.action}
+      </div>
+    </Card>
   );
 }

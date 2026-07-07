@@ -1,84 +1,96 @@
 import type { Derived } from '../state/derived';
-import { Card, Pill } from '../components/ui';
+import { Card, Section, Tag } from '../components/ui';
 import { fmtWhole } from '@core/model/money';
-import { monthlyEquivalent } from '@core/recurring/detect';
 import { fmtDateShort } from '@core/model/dates';
+import { monthlyEquivalent } from '@core/recurring/detect';
 
-export function Coach({ d }: { d: Derived }) {
+export function Insights({ d }: { d: Derived }) {
+  const lead = d.predictions[0] ?? d.insights[0];
+
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="page-title">Coach</h1>
-          <p className="page-sub">Advice, not charts — everything here is computed from your actual statements.</p>
-        </div>
-      </div>
+      <Section>
+        <div className="eyebrow" style={{ marginBottom: 14 }}>Insights</div>
+        <h1 className="headline" style={{ maxWidth: 760 }}>
+          {lead ? `${lead.title}.` : 'Import a few months of statements and the coaching begins.'}
+        </h1>
+        {lead && <p className="muted" style={{ marginTop: 10, maxWidth: 620 }}>{lead.body}</p>}
+      </Section>
 
-      <div className="grid cols-2">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Card title="Predictions">
-            {d.predictions.length === 0 && <div style={{ color: 'var(--ink-3)', fontSize: 13.5 }}>Everything looks steady — no surprises ahead.</div>}
-            {d.predictions.map((p) => (
-              <div className="row" key={p.id}>
-                <div className="icon-bubble">{p.icon}</div>
-                <div className="grow">
-                  <div className="title">{p.title}</div>
-                  <div className="sub">{p.body}</div>
+      {d.predictions.length > 1 && (
+        <Section eyebrow="Looking ahead" index="01" delay={80}>
+          <Card>
+            <div className="list">
+              {d.predictions.slice(lead && 'severity' in lead && d.predictions[0] === lead ? 1 : 0).map((p) => (
+                <div className="list-row" key={p.id}>
+                  <div className="glyph">{p.icon}</div>
+                  <div className="grow">
+                    <div className="primary">{p.title}</div>
+                    <div className="secondary">{p.body}</div>
+                  </div>
+                  {p.severity === 'good' && <Tag accent>on track</Tag>}
                 </div>
-                <Pill tone={p.severity === 'good' ? 'good' : p.severity === 'warn' ? 'warn' : undefined}>
-                  {p.severity === 'good' ? 'On track' : p.severity === 'warn' ? 'Heads up' : 'Info'}
-                </Pill>
-              </div>
-            ))}
+              ))}
+            </div>
           </Card>
+        </Section>
+      )}
 
-          <Card title="Insights">
-            {d.insights.length === 0 && <div style={{ color: 'var(--ink-3)', fontSize: 13.5 }}>Import more statements to unlock insights.</div>}
-            {d.insights.map((i) => (
-              <div className="row" key={i.id}>
-                <div className="icon-bubble">{i.icon}</div>
-                <div className="grow">
-                  <div className="title">{i.title}</div>
-                  <div className="sub">{i.body}</div>
+      {d.insights.length > 0 && (
+        <Section eyebrow="Patterns in your spending" index="02" delay={140}>
+          <Card>
+            <div className="list">
+              {d.insights.map((i) => (
+                <div className="list-row" key={i.id}>
+                  <div className="glyph">{i.icon}</div>
+                  <div className="grow">
+                    <div className="primary">{i.title}</div>
+                    <div className="secondary">{i.body}</div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </Card>
-        </div>
+        </Section>
+      )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Card title="Spending leaks">
-            {d.leaks.length === 0 && <div style={{ color: 'var(--ink-3)', fontSize: 13.5 }}>No leaks detected in the last 90 days. 🎉</div>}
+      <Section eyebrow="Where money quietly leaks" index="03" delay={200}>
+        <Card>
+          {d.leaks.length === 0 && <p className="faint small">No leaks found in the last 90 days.</p>}
+          <div className="list">
             {d.leaks.map((l) => (
-              <div className="row" key={l.id}>
-                <div className="icon-bubble">{l.icon}</div>
+              <div className="list-row" key={l.id}>
+                <div className="glyph">{l.icon}</div>
                 <div className="grow">
-                  <div className="title">{l.title}</div>
-                  <div className="sub">{l.body}</div>
+                  <div className="primary">{l.title}</div>
+                  <div className="secondary">{l.body}</div>
                 </div>
-                <Pill tone="bad">~{fmtWhole(l.yearlyCostCents)}/yr</Pill>
+                <span className="amount faint">~{fmtWhole(l.yearlyCostCents)}/yr</span>
               </div>
             ))}
-          </Card>
+          </div>
+        </Card>
+      </Section>
 
-          <Card title={`Subscription audit — ${fmtWhole(d.subscriptions.monthlyTotalCents)}/month`}>
-            {d.subscriptions.items.length === 0 && <div style={{ color: 'var(--ink-3)', fontSize: 13.5 }}>No active subscriptions detected.</div>}
+      <Section eyebrow={`Subscriptions · ${fmtWhole(d.subscriptions.monthlyTotalCents)} a month`} index="04" delay={260}>
+        <Card>
+          {d.subscriptions.items.length === 0 && <p className="faint small">No active subscriptions detected.</p>}
+          <div className="list">
             {d.subscriptions.items.map((s) => (
-              <div className="row" key={s.merchant}>
-                <div className="icon-bubble">🔁</div>
+              <div className="list-row" key={s.merchant}>
                 <div className="grow">
-                  <div className="title">{s.label}</div>
-                  <div className="sub">
-                    {s.cadence} · next charge ~{fmtDateShort(s.nextExpectedDate)}
-                    {s.priceChangePct >= 10 && <span style={{ color: 'var(--warn)' }}> · up {s.priceChangePct}% since you subscribed</span>}
+                  <div className="primary" style={{ textTransform: 'capitalize' }}>{s.label.toLowerCase()}</div>
+                  <div className="secondary">
+                    {s.cadence} · next ~{fmtDateShort(s.nextExpectedDate)}
+                    {s.priceChangePct >= 10 && ` · up ${s.priceChangePct}% since you subscribed`}
                   </div>
                 </div>
                 <span className="amount">{fmtWhole(monthlyEquivalent(s))}/mo</span>
               </div>
             ))}
-          </Card>
-        </div>
-      </div>
+          </div>
+        </Card>
+      </Section>
     </>
   );
 }

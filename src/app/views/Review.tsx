@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Derived } from '../state/derived';
-import { Card, Stat } from '../components/ui';
+import { Card, Section } from '../components/ui';
 import { CategoryBars } from '../components/charts';
 import { buildMonthlyReview } from '@core/review/monthly';
 import { fmt, fmtWhole } from '@core/model/money';
@@ -21,92 +21,104 @@ export function Review({ d }: { d: Derived }) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="page-title">Monthly review — {review.label}</h1>
-          <p className="page-sub">Your financial month, written up automatically.</p>
-        </div>
-        <div style={{ display: 'flex', gap: 8 }} className="no-print">
+      <Section>
+        <div className="eyebrow" style={{ marginBottom: 14 }}>Monthly review</div>
+        <h1 className="display" style={{ fontSize: 'clamp(34px, 5vw, 54px)' }}>{review.label}</h1>
+        <p className="muted" style={{ marginTop: 10 }}>Your financial month, written up automatically.</p>
+        <div style={{ display: 'flex', gap: 12, marginTop: 24, flexWrap: 'wrap' }} className="no-print">
           <select value={month} onChange={(e) => setMonth(e.target.value)}>
             {availableMonths.map((m) => (
               <option key={m} value={m}>{monthKeyToLabel(m)}</option>
             ))}
           </select>
-          <button className="btn primary" onClick={() => window.print()}>Export PDF</button>
+          <button className="btn primary" onClick={() => window.print()}>Export as PDF</button>
         </div>
-      </div>
+      </Section>
 
-      <div className="grid cols-4">
-        <Stat label="Income" value={fmtWhole(review.incomeCents)} />
-        <Stat label="Spending" value={fmtWhole(review.expenseCents)} />
-        <Stat label="Put into savings" value={fmtWhole(review.savedCents)} tone={review.savedCents > 0 ? 'up' : undefined} />
-        <Stat
-          label="Savings rate"
-          value={review.savingsRatePct !== null ? `${review.savingsRatePct}%` : '—'}
-          sub="income kept, incl. savings transfers"
-          tone={review.savingsRatePct !== null && review.savingsRatePct > 0 ? 'up' : 'down'}
-        />
-      </div>
+      <Section delay={80}>
+        <div className="object-row" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
+          {[
+            { label: 'Income', value: fmtWhole(review.incomeCents) },
+            { label: 'Spending', value: fmtWhole(review.expenseCents) },
+            { label: 'Into savings', value: fmtWhole(review.savedCents) },
+            { label: 'Kept', value: review.savingsRatePct !== null ? `${review.savingsRatePct}%` : '—' },
+          ].map((s) => (
+            <Card key={s.label}>
+              <div className="eyebrow">{s.label}</div>
+              <div className="money-lg" style={{ marginTop: 12 }}>{s.value}</div>
+            </Card>
+          ))}
+        </div>
+      </Section>
 
       {review.largestPurchase && (
-        <div style={{ marginTop: 16 }}>
-          <Card title="Largest purchase">
-            <div style={{ fontSize: 16, fontWeight: 650 }}>
+        <Section eyebrow="Largest purchase" index="01" delay={120}>
+          <Card>
+            <div className="title-lg" style={{ fontWeight: 460 }}>
               {review.largestPurchase.description} — {fmt(review.largestPurchase.amountCents)}
             </div>
-            <div style={{ fontSize: 13, color: 'var(--ink-3)' }}>{fmtDate(review.largestPurchase.date)}</div>
+            <div className="faint small" style={{ marginTop: 4 }}>{fmtDate(review.largestPurchase.date)}</div>
           </Card>
-        </div>
+        </Section>
       )}
 
-      <div className="grid cols-2" style={{ marginTop: 16 }}>
-        <Card title="✅ Wins">
-          {review.wins.length === 0 && <div style={{ color: 'var(--ink-3)', fontSize: 13.5 }}>A quiet month.</div>}
-          <ul style={{ paddingLeft: 4, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14 }}>
-            {review.wins.map((w, i) => <li key={i}>{w}</li>)}
-          </ul>
-        </Card>
-        <Card title="⚠️ Watch-outs">
-          {review.mistakes.length === 0 && <div style={{ color: 'var(--ink-3)', fontSize: 13.5 }}>Nothing slipped — clean month.</div>}
-          <ul style={{ paddingLeft: 4, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14 }}>
-            {review.mistakes.map((m, i) => <li key={i}>{m}</li>)}
-          </ul>
-        </Card>
-      </div>
+      <Section delay={160}>
+        <div className="object-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <Card>
+            <div className="eyebrow" style={{ marginBottom: 18 }}>What went well</div>
+            {review.wins.length === 0 && <p className="faint small">A quiet month.</p>}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14.5 }}>
+              {review.wins.map((w, i) => <p key={i}>{w}</p>)}
+            </div>
+          </Card>
+          <Card>
+            <div className="eyebrow" style={{ marginBottom: 18 }}>Worth watching</div>
+            {review.mistakes.length === 0 && <p className="faint small">Nothing slipped — a clean month.</p>}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14.5 }}>
+              {review.mistakes.map((m, i) => <p key={i}>{m}</p>)}
+            </div>
+          </Card>
+        </div>
+      </Section>
 
-      <div className="grid cols-2" style={{ marginTop: 16 }}>
-        <Card title="Spending by category">
+      <Section eyebrow="Where it went" index="02" delay={200}>
+        <Card>
           <CategoryBars
             rows={review.categoryLines.map((l) => ({ label: l.name, icon: l.icon, valueCents: l.spentCents, deltaPct: l.changePct }))}
             maxRows={12}
           />
         </Card>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Card title="Goals">
+      </Section>
+
+      <Section eyebrow="Goals & guidance" index="03" delay={240}>
+        <div className="object-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <Card>
             {review.goalsReached.length > 0 && (
-              <div style={{ fontSize: 14, fontWeight: 650, marginBottom: 8 }}>Reached: {review.goalsReached.join(', ')} 🎉</div>
+              <p style={{ fontWeight: 520, marginBottom: 14 }}>Reached: {review.goalsReached.join(', ')} 🎉</p>
             )}
-            {review.goalProgress.map((g) => (
-              <div className="row" key={g.name}>
-                <div className="icon-bubble">{g.icon}</div>
-                <div className="grow">
-                  <div className="title">{g.name}</div>
-                  <div className="sub">{g.pctComplete}% complete</div>
+            <div className="list">
+              {review.goalProgress.map((g) => (
+                <div className="list-row" key={g.name}>
+                  <div className="glyph">{g.icon}</div>
+                  <div className="grow">
+                    <div className="primary">{g.name}</div>
+                    <div className="secondary">{g.pctComplete}% complete</div>
+                  </div>
+                  {g.contributedCents !== 0 && <span className="amount in">+{fmtWhole(g.contributedCents)}</span>}
                 </div>
-                {g.contributedCents !== 0 && <span className="amount up">+{fmtWhole(g.contributedCents)}</span>}
-              </div>
-            ))}
-          </Card>
-          <Card title="Recommendations">
-            <ul style={{ paddingLeft: 4, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14 }}>
-              {review.recommendations.map((r, i) => <li key={i}>💡 {r}</li>)}
-            </ul>
-            <div style={{ fontSize: 13, color: 'var(--ink-3)', marginTop: 12, borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-              <strong>Forecast:</strong> {review.forecast}
+              ))}
             </div>
           </Card>
+          <Card>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14.5 }}>
+              {review.recommendations.map((r, i) => <p key={i}>{r}</p>)}
+            </div>
+            <p className="faint small" style={{ marginTop: 20, borderTop: '1px solid var(--hairline)', paddingTop: 14 }}>
+              {review.forecast}
+            </p>
+          </Card>
         </div>
-      </div>
+      </Section>
     </>
   );
 }
